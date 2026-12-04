@@ -1,10 +1,11 @@
 # Roadmap
 
-- [x] Local ZIP and XML processing implementation
-- [x] Workspace, templates, preview and reports
-- [ ] Verify automated browser tests and Word compatibility
-- [ ] Harden field, list, table, revision and relationship handling
-- [ ] Full inherited style resolution and richer formatting analysis
+- [x] Local ZIP/XML implementation, UI, editable templates, reports
+- [x] First five unit tests and build confirmed in CI
+- [x] Add browser regression and additional ZIP tests
+- [ ] Verify new CI results; test real Word round trips, Firefox and WebKit
+- [ ] Enable Pages and confirm published site
+- [ ] Improve relationship validation, inherited styles, fields, lists and table handling
 - [ ] Worker-based processing and performance profiling
-- [ ] Exact pagination or integration with optional local desktop engine
-- [ ] Pro features, profiles, API, desktop app; no artificial limits or payments yet
+- [ ] Optional local desktop pagination engine
+- [ ] Pro features, profiles, API, desktop app; no payments yet

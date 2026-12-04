@@ -38,7 +38,8 @@ function formatDoc(doc,r,styles,report,apply,main){
   if(/[ \u00a0]{2,}/.test(t))reportIssue(report,'spaces',p);
   if(kind==='table'&&!r.tables||kind==='list'&&!r.lists)continue;
   if(kind==='heading'&&!r.headings)continue;
-  if(!t.trim()){if(apply&&r.cleanEmpty&&plainEmpty(p)){p.remove();report.changes++;report.removedEmpty++}continue}
+  if(apply&&r.removePageBreaks){for(const b of all(p,'br'))if(val(b,'type')==='page'){b.remove();report.changes++}if(child(child(p,'pPr'),'pageBreakBefore'))prop(child(p,'pPr'),'pageBreakBefore','0',report,pOrder)}
+  if(!t.trim()){if(apply&&r.cleanEmpty&&plainEmpty(p)&&paras.some(q=>q!==p&&q.parentNode===p.parentNode&&text(q).trim())){p.remove();report.changes++;report.removedEmpty++}continue}
   const size=kind==='caption'?r.captionSize:kind==='heading'?([r.headingSize,r.heading2Size,r.heading3Size][Math.min(level,3)-1]):kind==='table'?r.tableSize:r.size,font=kind==='caption'?r.captionFont:r.font;
   const pr=child(p,'pPr'),sp=inherited(p,'spacing',styles);
   if(val(sp,'line')!==String(Math.round(r.line*240))||val(sp,'lineRule')!=='auto')reportIssue(report,'spacing',p);
@@ -54,7 +55,7 @@ function formatDoc(doc,r,styles,report,apply,main){
    }
    prop(pp,'widowControl',r.widow?'1':'0',report,pOrder);
    if(kind==='heading'){prop(pp,'keepNext',r.keepHeadings?'1':'0',report,pOrder);prop(pp,'keepLines','1',report,pOrder);if(r.pointBreak&&level===1&&i>0)prop(pp,'pageBreakBefore','1',report,pOrder)}
-   if(r.keepSubpoints&&kind==='body'&&i>0&&type(paras[i-1],styles).kind==='heading'&&type(paras[i-1],styles).level>1)prop(pp,'keepLines','1',report,pOrder);
+   if(r.keepSubpoints&&kind==='body'&&i>0&&paras[i-1].parentNode===p.parentNode&&type(paras[i-1],styles).kind==='heading'&&type(paras[i-1],styles).level>1)prop(pp,'keepLines','1',report,pOrder);
   }
   for(const run of all(p,'r').filter(eligibleRun)){
    const fonts=inherited(run,'rFonts',styles),sz=inherited(run,'sz',styles);if(val(fonts,'ascii')!==font||val(fonts,'hAnsi')!==font)reportIssue(report,'font',p);
@@ -65,10 +66,10 @@ function formatDoc(doc,r,styles,report,apply,main){
    prop(rp,'sz',Math.round(size*2),report,rOrder);prop(rp,'szCs',Math.round(size*2),report,rOrder);const color=ensure(rp,'color',rOrder);set(color,'val',r.color,report);for(const k of ['themeColor','themeTint','themeShade'])if(color.hasAttributeNS(W,k)){color.removeAttributeNS(W,k);report.changes++}
    if(kind==='heading'&&r.headingBold)prop(rp,'b','1',report,rOrder);else if(r.bold!=='preserve')prop(rp,'b',r.bold==='on'?'1':'0',report,rOrder);
    if(r.italic!=='preserve')prop(rp,'i',r.italic==='on'?'1':'0',report,rOrder);
-   if(r.cleanSpaces)for(const tx of all(run,'t')){const old=tx.textContent,n=old.replace(/ {2,}/g,' ');if(n!==old){tx.textContent=n;tx.setAttributeNS(XML,'xml:space','preserve');report.changes++;report.textEdits++}}
+   if(r.cleanSpaces&&!all(p,'fldChar').length&&!all(p,'instrText').length)for(const tx of all(run,'t')){const old=tx.textContent,n=old.replace(/ {2,}/g,' ');if(n!==old){tx.textContent=n;tx.setAttributeNS(XML,'xml:space','preserve');report.changes++;report.textEdits++}}
   }
-  if(apply&&kind==='caption'&&r.captionFormat){const ts=all(p,'t');if(ts.length===1){const old=ts[0].textContent,n=old.replace(/^(?:Рис\.?|Рисунок)\s*(\d+)\s*[-–—.:]\s*/i,'Рисунок $1 — ');if(n!==old){ts[0].textContent=n;report.changes++;report.textEdits++}}}
-  if(apply&&r.removePageBreaks){for(const b of all(p,'br'))if(val(b,'type')==='page'){b.remove();report.changes++}if(child(child(p,'pPr'),'pageBreakBefore'))prop(child(p,'pPr'),'pageBreakBefore','0',report,pOrder)}
+  if(apply&&kind==='caption'&&r.captionFormat&&!all(p,'fldChar').length&&!all(p,'instrText').length){const ts=all(p,'t');if(ts.length===1){const old=ts[0].textContent,n=old.replace(/^(?:Рис\.?|Рисунок)\s*(\d+)\s*[-–—.:]\s*/i,'Рисунок $1 — ');if(n!==old){ts[0].textContent=n;report.changes++;report.textEdits++}}}
+
  }
  if(main&&apply){
   const body=all(doc,'body')[0];if(!body)throw Error('Missing document body');
