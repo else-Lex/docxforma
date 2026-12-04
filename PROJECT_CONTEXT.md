@@ -1,0 +1,3 @@
+# Project context
+
+Product: DOCXForma. Repository: else-Lex/docxforma. Static, zero-backend architecture; native ES modules and CSS, custom bounded ZIP codec. No Vite/Tailwind/JSZip required for initial build. Main priority is safe formatting, not feature count. Current deployment depends on GitHub Pages settings and successful CI. Initial implementation is not production-certified. Test status must be checked in Actions. User academic profile: TNR 14, line 1.5, captions TNR 12, 21pt subpoint gap, keep-next and widow controls. No exact pagination. Never claim unsupported functions or successful tests.
